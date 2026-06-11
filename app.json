@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "emolynx-expo",
-    "slug": "emolynx-expo",
+    "name": "Emolynx",
+    "slug": "emolynx",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "emolynxexpo",
+    "scheme": "emolynx",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.affiniteam.emolynx"
     },
     "android": {
+      "package": "com.affiniteam.emolynx",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -28,13 +30,29 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#101618",
           "android": {
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#5E7049"
+        }
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

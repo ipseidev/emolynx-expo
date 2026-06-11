@@ -1,180 +1,99 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+/**
+ * Démo interactive du pattern « R · Ressentir » (écran temporaire de vitrine).
+ *
+ * Exerce StatePastille + IntensitySlider : multi-sélection d'états, slider 0–10
+ * qui se déplie sous chaque état sélectionné (PROJECT_SPEC §6, écran R).
+ * Sera remplacé par le vrai parcours de séance.
+ */
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useState } from 'react';
+import { View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
+import { Chip, IntensitySlider, Screen, StatePastille, Text } from '@/components/ui';
+import { EmotionColors, type EmotionId, Spacing } from '@/theme';
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+const STATES: { id: EmotionId; label: string; subtitle: string }[] = [
+  { id: 'stresse', label: 'Stressé', subtitle: 'débordé, sous pression' },
+  { id: 'fatigue', label: 'Fatigué', subtitle: 'vidé, peu d’énergie' },
+  { id: 'agite', label: 'Agité', subtitle: 'tendu, difficile à poser' },
+  { id: 'triste', label: 'Triste', subtitle: 'le cœur lourd' },
+  { id: 'anxieux', label: 'Anxieux', subtitle: 'inquiet, sur le qui-vive' },
+];
+
+const RESOURCES = ['Calme', 'Confiance', 'Patience', 'Courage', 'Lâcher prise'];
+
+export default function FeelDemoScreen() {
+  const [intensities, setIntensities] = useState<Partial<Record<EmotionId, number>>>({});
+  const [resource, setResource] = useState<string | null>(null);
+
+  const toggle = (id: EmotionId) =>
+    setIntensities((prev) => {
+      const next = { ...prev };
+      if (id in next) delete next[id];
+      else next[id] = 5;
+      return next;
+    });
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <Screen scroll>
+      <View style={{ gap: Spacing.sm }}>
+        <Text variant="mono" color="textMuted" uppercase>
+          Rituel · Avant · 1/6
+        </Text>
+        <Text variant="title">Comment te sens-tu maintenant ?</Text>
+        <Text variant="body" color="textSecondary">
+          Démo des composants du rituel. Tout est optionnel.
+        </Text>
+      </View>
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
+      <View style={{ gap: Spacing.md }}>
+        {STATES.map((s) => {
+          const selected = s.id in intensities;
+          return (
+            <Animated.View key={s.id} layout={LinearTransition.duration(360)} style={{ gap: Spacing.sm }}>
+              <StatePastille
+                id={s.id}
+                label={s.label}
+                subtitle={s.subtitle}
+                selected={selected}
+                onPress={() => toggle(s.id)}
               />
-            </ThemedView>
-          </Collapsible>
+              {selected ? (
+                <Animated.View
+                  entering={FadeIn.duration(280)}
+                  exiting={FadeOut.duration(180)}
+                  style={{ paddingHorizontal: Spacing.sm, paddingBottom: Spacing.xs }}>
+                  <IntensitySlider
+                    value={intensities[s.id] ?? 5}
+                    color={EmotionColors[s.id]}
+                    onChange={(v) => setIntensities((prev) => ({ ...prev, [s.id]: v }))}
+                  />
+                </Animated.View>
+              ) : null}
+            </Animated.View>
+          );
+        })}
+      </View>
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+      <View style={{ gap: Spacing.md, marginTop: Spacing.sm }}>
+        <Text variant="mono" color="textMuted" uppercase>
+          Rituel · Unifier · 4/6
+        </Text>
+        <Text variant="heading">Quelle ressource veux-tu renforcer ?</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
+          {RESOURCES.map((r) => (
+            <Chip
+              key={r}
+              label={r}
+              selected={resource === r}
+              onPress={() => setResource((prev) => (prev === r ? null : r))}
+            />
+          ))}
+        </View>
+      </View>
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+      <View style={{ height: Spacing.giant }} />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
-  },
-});
