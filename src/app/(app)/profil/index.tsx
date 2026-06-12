@@ -30,8 +30,14 @@ export default function Profil() {
   const structureCode = useSettingsStore((s) => s.structureCode);
   const preference = useSettingsStore((s) => s.themePreference);
   const setPreference = useSettingsStore((s) => s.setThemePreference);
+  const setOnboardingCompleted = useSettingsStore((s) => s.setOnboardingCompleted);
   // Cohérent avec F2 : seuls les toggles RÉELLEMENT exposés comptent (programme masqué).
   const notifOn = useSettingsStore((s) => s.notifResume || s.notifMessages);
+
+  const replayOnboarding = () => {
+    setOnboardingCompleted(false);
+    router.replace('/splash');
+  };
 
   const onLogout = () => {
     Alert.alert('Se déconnecter ?', 'Tu pourras te reconnecter avec ton pseudo.', [
@@ -114,6 +120,7 @@ export default function Profil() {
         <SettingsRow label="Mentions légales" onPress={() => WebBrowser.openBrowserAsync(LEGAL_URL)} showChevron />
         <SettingsRow label="Conditions d’usage" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} showChevron />
         <SettingsRow label="Aide & ressources" onPress={() => router.push('/profil/aide')} showChevron />
+        <SettingsRow label="Revoir l’onboarding" onPress={replayOnboarding} showChevron />
       </View>
 
       {/* Compte */}

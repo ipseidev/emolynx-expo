@@ -128,7 +128,9 @@ const styles = StyleSheet.create({
   },
   backgroundSolidColor: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#101618',
+    // Aligné sur le fond du splash natif (#000) pour un raccord sans coupure ;
+    // le fondu révèle ensuite le Nuit de l'app.
+    backgroundColor: '#000000',
     zIndex: 1000,
   },
 });
