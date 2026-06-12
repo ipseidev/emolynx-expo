@@ -38,6 +38,7 @@ export function StatePastille({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={subtitle ? `${label} — ${subtitle}` : label}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [

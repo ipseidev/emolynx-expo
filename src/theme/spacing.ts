@@ -38,6 +38,10 @@ export const Layout = {
   minTouchTarget: 48,
   /** Filet fin. */
   hairline: 1,
+  /** Hauteur de la tab bar custom (hors safe area). */
+  tabBarHeight: 62,
+  /** Hauteur approximative du mini-player (pour empiler SOS flottant / offsets). */
+  miniPlayerHeight: 60,
 } as const;
 
 export type SpacingToken = keyof typeof Spacing;

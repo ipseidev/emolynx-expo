@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.affiniteam.emolynx"
+      "bundleIdentifier": "com.affiniteam.emolynx",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.affiniteam.emolynx",
@@ -57,6 +60,19 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "e7416df0-8fac-48a6-a91e-839d07c70b5b"
+      }
+    },
+    "owner": "affiniteam",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e7416df0-8fac-48a6-a91e-839d07c70b5b"
     }
   }
 }

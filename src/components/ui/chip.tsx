@@ -22,8 +22,10 @@ export function Chip({ label, selected = false, onPress, style }: ChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
+      hitSlop={8}
       style={({ pressed }) => [
         {
           paddingHorizontal: Spacing.lg,

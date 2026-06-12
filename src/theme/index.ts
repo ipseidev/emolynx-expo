@@ -8,11 +8,16 @@
 
 export { Palette, EmotionColors, EmotionId } from '@/theme/palette';
 export { Colors } from '@/theme/colors';
-export type { ThemeColors, ColorSchemeName, ThemeColorToken } from '@/theme/colors';
+export type {
+  ThemeColors,
+  ColorSchemeName,
+  ThemeColorToken,
+  ThemePreference,
+} from '@/theme/colors';
 export { FontFamily, Typography, fontAssets } from '@/theme/typography';
 export type { TextVariant } from '@/theme/typography';
 export { Spacing, Radius, Layout } from '@/theme/spacing';
 export type { SpacingToken, RadiusToken } from '@/theme/spacing';
 export { Motion, Duration, Ease } from '@/theme/motion';
-export { ThemeProvider, useTheme, useColors } from '@/theme/theme-context';
-export type { ThemePreference, ThemeContextValue } from '@/theme/theme-context';
+export { ThemeScope, useTheme, useColors } from '@/theme/theme-context';
+export type { ResolvedTheme } from '@/theme/theme-context';

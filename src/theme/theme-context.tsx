@@ -1,34 +1,49 @@
 /**
- * EMOLYNX — Provider de thème.
+ * EMOLYNX — Accès au thème.
  *
- * Le mode suit le système par défaut, et est surchargeable (« system » /
- * « light » / « dark ») — réglage exposé plus tard dans le profil
- * (PROJECT_SPEC §4.1). Le mode sombre est la référence : en l'absence de
- * préférence système connue, on retombe sur sombre.
+ * `useTheme()` résout le mode courant à partir de la préférence persistée
+ * (settings-store) et du scheme système. Le mode sombre est la référence : en
+ * l'absence de préférence système connue, on retombe sur sombre (§4.1).
  *
- * Persistance : non câblée ici (en mémoire). Elle sera branchée sur la couche
- * de stockage local quand celle-ci existera — voir setter `setPreference`.
+ * Aucun provider n'est requis à la racine. `<ThemeScope scheme="dark">` permet
+ * de FORCER un mode sur un sous-arbre (ex. lecteur audio / SOS immersifs,
+ * toujours sombres quel que soit le réglage global).
  */
 
-import { createContext, use, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, type ReactNode } from 'react';
 import { useColorScheme as useSystemColorScheme } from 'react-native';
 
-import { Colors, type ColorSchemeName, type ThemeColors } from '@/theme/colors';
+import {
+  Colors,
+  type ColorSchemeName,
+  type ThemeColors,
+  type ThemePreference,
+} from '@/theme/colors';
+import { useSettingsStore } from '@/stores/settings-store';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
-
-export type ThemeContextValue = {
-  /** Préférence brute choisie par l'utilisateur. */
-  preference: ThemePreference;
-  setPreference: (preference: ThemePreference) => void;
-  /** Mode effectivement appliqué après résolution de « system ». */
-  scheme: ColorSchemeName;
+export type ResolvedTheme = {
   /** Tokens de couleur du mode courant. */
   colors: ThemeColors;
+  /** Mode effectivement appliqué. */
+  scheme: ColorSchemeName;
   isDark: boolean;
+  /** Préférence brute (ignorée si un ThemeScope force un mode). */
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
 };
 
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+/** Mode forcé pour un sous-arbre (null = suit la préférence globale). */
+const ThemeScopeContext = createContext<ColorSchemeName | null>(null);
+
+export function ThemeScope({
+  scheme,
+  children,
+}: {
+  scheme: ColorSchemeName;
+  children: ReactNode;
+}) {
+  return <ThemeScopeContext value={scheme}>{children}</ThemeScopeContext>;
+}
 
 function resolveScheme(
   preference: ThemePreference,
@@ -39,36 +54,21 @@ function resolveScheme(
   return system === 'light' ? 'light' : 'dark';
 }
 
-export function ThemeProvider({
-  children,
-  initialPreference = 'system',
-}: {
-  children: ReactNode;
-  initialPreference?: ThemePreference;
-}) {
+export function useTheme(): ResolvedTheme {
+  const override = use(ThemeScopeContext);
   const system = useSystemColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>(initialPreference);
+  const preference = useSettingsStore((s) => s.themePreference);
+  const setPreference = useSettingsStore((s) => s.setThemePreference);
 
-  const value = useMemo<ThemeContextValue>(() => {
-    const scheme = resolveScheme(preference, system);
-    return {
-      preference,
-      setPreference,
-      scheme,
-      colors: Colors[scheme],
-      isDark: scheme === 'dark',
-    };
-  }, [preference, system]);
+  const scheme = override ?? resolveScheme(preference, system);
 
-  return <ThemeContext value={value}>{children}</ThemeContext>;
-}
-
-export function useTheme(): ThemeContextValue {
-  const value = use(ThemeContext);
-  if (!value) {
-    throw new Error('useTheme doit être utilisé à l’intérieur de <ThemeProvider>.');
-  }
-  return value;
+  return {
+    colors: Colors[scheme],
+    scheme,
+    isDark: scheme === 'dark',
+    preference,
+    setPreference,
+  };
 }
 
 /** Raccourci quand seule la palette du mode courant est nécessaire. */

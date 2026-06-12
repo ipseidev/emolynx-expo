@@ -1,6 +1,8 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Keyframe, Easing } from 'react-native-reanimated';
+import Animated, { Keyframe } from 'react-native-reanimated';
+
+import { Ease } from '@/theme';
 
 import classes from './animated-icon.module.css';
 const DURATION = 300;
@@ -15,11 +17,11 @@ const keyframe = new Keyframe({
   },
   60: {
     transform: [{ scale: 1.2 }],
-    easing: Easing.elastic(1.2),
+    easing: Ease.organic,
   },
   100: {
     transform: [{ scale: 1 }],
-    easing: Easing.elastic(1.2),
+    easing: Ease.organic,
   },
 });
 
@@ -30,12 +32,12 @@ const logoKeyframe = new Keyframe({
   60: {
     transform: [{ scale: 1.2 }],
     opacity: 0,
-    easing: Easing.elastic(1.2),
+    easing: Ease.organic,
   },
   100: {
     transform: [{ scale: 1 }],
     opacity: 1,
-    easing: Easing.elastic(1.2),
+    easing: Ease.organic,
   },
 });
 
@@ -47,7 +49,7 @@ const glowKeyframe = new Keyframe({
   [DURATION / 1000]: {
     transform: [{ rotateZ: '0deg' }, { scale: 1 }],
     opacity: 1,
-    easing: Easing.elastic(0.7),
+    easing: Ease.organic,
   },
   100: {
     transform: [{ rotateZ: '7200deg' }],

@@ -33,6 +33,8 @@ export type IntensitySliderProps = {
   color?: string;
   minLabel?: string;
   maxLabel?: string;
+  /** Libellé d'accessibilité (ex. « Intensité — Stressé »). */
+  label?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -42,6 +44,7 @@ export function IntensitySlider({
   color,
   minLabel = 'à peine',
   maxLabel = 'intense',
+  label,
   style,
 }: IntensitySliderProps) {
   const { colors } = useTheme();
@@ -88,6 +91,14 @@ export function IntensitySlider({
 
       <GestureDetector gesture={pan}>
         <View
+          accessibilityRole="adjustable"
+          accessibilityLabel={label ?? 'Intensité'}
+          accessibilityValue={{ min: 0, max: STEPS, now: value, text: `${value} sur 10` }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) => {
+            if (e.nativeEvent.actionName === 'increment') onChange(Math.min(STEPS, value + 1));
+            else if (e.nativeEvent.actionName === 'decrement') onChange(Math.max(0, value - 1));
+          }}
           onLayout={(e) => {
             trackWidth.value = e.nativeEvent.layout.width;
           }}

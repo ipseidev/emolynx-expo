@@ -117,3 +117,6 @@ export const Colors = { light, dark } as const;
 
 export type ColorSchemeName = keyof typeof Colors;
 export type ThemeColorToken = keyof ThemeColors;
+
+/** Préférence de thème de l'utilisateur (« system » suit l'OS). */
+export type ThemePreference = 'system' | ColorSchemeName;
