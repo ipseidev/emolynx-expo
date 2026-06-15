@@ -21,7 +21,7 @@ const TINT: Record<AudioCategory, (c: ThemeColors) => string> = {
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ flex: 1, gap: Spacing.xs }}>
+    <View style={{ flex: 1, gap: Spacing.sm }}>
       <Text variant="mono" color="textMuted" uppercase>
         {label}
       </Text>
@@ -47,11 +47,11 @@ export default function AudioFiche() {
     <Screen scroll padded haloColor={tint}>
       <BackLink label="Bibliothèque" />
 
-      <View style={{ height: 160, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ height: 200, alignItems: 'center', justifyContent: 'center' }}>
         <Halo color={tint} size={220} intensity={0.6} breathing />
       </View>
 
-      <View style={{ gap: Spacing.sm }}>
+      <View style={{ gap: Spacing.md }}>
         <Text variant="mono" color="textMuted" uppercase>
           {`${CATEGORY_META[track.category].label} · ${durationText(track)}`}
         </Text>
@@ -61,7 +61,7 @@ export default function AudioFiche() {
         </Text>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: Spacing.md }}>
+      <View style={{ flexDirection: 'row', gap: Spacing.lg, marginTop: Spacing.xs }}>
         <Meta label="Durée" value={durationText(track)} />
         <Meta label="Format" value={track.format} />
         {track.posture ? <Meta label="Posture" value={track.posture} /> : null}

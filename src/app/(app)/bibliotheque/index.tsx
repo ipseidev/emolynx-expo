@@ -8,6 +8,7 @@ import { Pressable, View } from 'react-native';
 
 import { Card, Icon, Screen, Text } from '@/components/ui';
 import { type AudioCategory, CATEGORY_META, countByCategory } from '@/data/catalog';
+import { launchLongSession } from '@/lib/session-launch';
 import { EmotionColors, Spacing, type ThemeColors, useTheme } from '@/theme';
 
 const ORDER: AudioCategory[] = ['court', 'long', 'programme', 'son'];
@@ -64,12 +65,21 @@ export default function Bibliotheque() {
         {ORDER.map((cat) => {
           const meta = CATEGORY_META[cat];
           const count = countByCategory(cat);
+          // « Audios longs » : pas de liste, on entre directement dans le questionnaire.
+          const isLong = cat === 'long';
+          const sub = isLong
+            ? `Sur mesure · ${meta.explore}`
+            : `${count} audio${count > 1 ? 's' : ''} · ${meta.explore}`;
           return (
             <Pressable
               key={cat}
               accessibilityRole="button"
-              accessibilityLabel={`${meta.label} — ${count} audio${count > 1 ? 's' : ''}`}
-              onPress={() => router.push({ pathname: '/bibliotheque/category/[id]', params: { id: cat } })}
+              accessibilityLabel={isLong ? `${meta.label} — sur mesure` : `${meta.label} — ${count} audio${count > 1 ? 's' : ''}`}
+              onPress={() =>
+                isLong
+                  ? launchLongSession()
+                  : router.push({ pathname: '/bibliotheque/category/[id]', params: { id: cat } })
+              }
               style={({ pressed }) => pressed && { opacity: 0.9 }}>
               <Card haloColor={TINT[cat](colors)}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.lg }}>
@@ -79,7 +89,7 @@ export default function Bibliotheque() {
                       {meta.tagline}
                     </Text>
                     <Text variant="mono" color="textMuted" uppercase>
-                      {`${count} audio${count > 1 ? 's' : ''} · ${meta.explore}`}
+                      {sub}
                     </Text>
                   </View>
                   <Icon name="chevron-right" size={22} color="textMuted" />

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
-import { Chip, Halo, IntensitySlider, StatePastille, Text } from '@/components/ui';
+import { Chip, ColorWheel, Halo, IntensitySlider, StatePastille, Text } from '@/components/ui';
 import { OtherField } from '@/features/session/other-field';
 import { RitualStep } from '@/features/session/ritual-step';
 import type { StepScreenProps } from '@/features/session/use-session-flow';
@@ -23,7 +23,7 @@ import {
   RITUAL_STATES,
 } from '@/lib/ritual-options';
 import { useRitualStore } from '@/stores';
-import { Duration, EmotionColors, Radius, Spacing, useTheme } from '@/theme';
+import { Duration, EmotionColors, FontFamily, Radius, Spacing, useTheme } from '@/theme';
 import { withAlpha } from '@/theme/color-utils';
 
 const softLayout = LinearTransition.duration(Duration.slow);
@@ -159,12 +159,17 @@ function ColorPastille({
 }
 
 export function TransposerBefore({ direction, onNext }: StepScreenProps) {
+  const { colors } = useTheme();
   const colorId = useRitualStore((s) => s.before.colorId);
   const placeId = useRitualStore((s) => s.before.placeId);
   const placeOther = useRitualStore((s) => s.before.placeOtherFlag);
   const setColor = useRitualStore((s) => s.setColor);
   const setPlace = useRitualStore((s) => s.setPlace);
   const setOtherFlag = useRitualStore((s) => s.setOtherFlag);
+
+  // Couleur personnalisée = colorId est un hex (« #RRGGBB »), pas un id de preset.
+  const isCustom = !!colorId && colorId.startsWith('#');
+  const [showCustom, setShowCustom] = useState(isCustom);
 
   return (
     <RitualStep
@@ -184,6 +189,41 @@ export function TransposerBefore({ direction, onNext }: StepScreenProps) {
             />
           ))}
         </View>
+
+        {/* Option secondaire « Personnaliser » — disque chromatique pour qui veut sa couleur. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showCustom, selected: isCustom }}
+          accessibilityLabel="Personnaliser ma couleur"
+          onPress={() => setShowCustom((v) => !v)}
+          hitSlop={8}
+          style={({ pressed }) => [
+            { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'flex-start', paddingVertical: Spacing.xs },
+            pressed && { opacity: 0.7 },
+          ]}>
+          <View
+            style={{
+              width: 16,
+              height: 16,
+              borderRadius: 8,
+              backgroundColor: isCustom ? (colorId as string) : 'transparent',
+              borderWidth: 1.5,
+              borderColor: isCustom ? withAlpha(colorId as string, 0.9) : colors.borderStrong,
+            }}
+          />
+          <Text variant="label" color={isCustom ? 'text' : 'textSecondary'}>
+            {isCustom ? 'Couleur personnalisée' : 'Personnaliser'}
+          </Text>
+        </Pressable>
+
+        {showCustom ? (
+          <Animated.View
+            entering={FadeIn.duration(Duration.fast)}
+            exiting={FadeOut.duration(Duration.instant)}
+            style={{ paddingVertical: Spacing.sm }}>
+            <ColorWheel value={isCustom ? colorId : null} onChange={setColor} />
+          </Animated.View>
+        ) : null}
 
         <Text variant="mono" color="textMuted" uppercase>
           Un lieu
@@ -216,18 +256,18 @@ export function TransposerBefore({ direction, onNext }: StepScreenProps) {
   );
 }
 
-// ─── U · Unifier (sélection unique) ──────────────────────────────────────────
+// ─── U · Unifier (sélection MULTIPLE) ─────────────────────────────────────────
 export function UnifierBefore({ direction, onNext }: StepScreenProps) {
   const resource = useRitualStore((s) => s.before.resource);
   const resourceOther = useRitualStore((s) => s.before.resourceOtherFlag);
-  const setResource = useRitualStore((s) => s.setResource);
+  const toggleResource = useRitualStore((s) => s.toggleResource);
   const setOtherFlag = useRitualStore((s) => s.setOtherFlag);
   const [showOther, setShowOther] = useState(resourceOther);
 
   return (
     <RitualStep
-      title="Quelle ressource veux-tu renforcer aujourd’hui ?"
-      subtitle="Une seule, celle qui compte aujourd’hui."
+      title="Quelle(s) ressource(s) veux-tu renforcer aujourd’hui ?"
+      subtitle="Une ou plusieurs — on a souvent besoin de plusieurs choses."
       ctaLabel="Continuer"
       onCta={onNext}
       direction={direction}>
@@ -237,15 +277,8 @@ export function UnifierBefore({ direction, onNext }: StepScreenProps) {
             <Chip
               key={r.id}
               label={r.label}
-              selected={resource === r.id}
-              onPress={() => {
-                const isSel = resource === r.id;
-                setResource(isSel ? null : r.id);
-                if (!isSel) {
-                  setShowOther(false);
-                  setOtherFlag('resource', false);
-                }
-              }}
+              selected={resource.includes(r.id)}
+              onPress={() => toggleResource(r.id)}
             />
           ))}
           <Chip
@@ -254,8 +287,7 @@ export function UnifierBefore({ direction, onNext }: StepScreenProps) {
             onPress={() => {
               const next = !showOther;
               setShowOther(next);
-              if (next) setResource(null);
-              else setOtherFlag('resource', false);
+              if (!next) setOtherFlag('resource', false);
             }}
           />
         </View>
@@ -270,27 +302,15 @@ export function UnifierBefore({ direction, onNext }: StepScreenProps) {
 }
 
 // ─── A · Ancrer (aucune saisie) ──────────────────────────────────────────────
-export function ExampleChips({ items }: { items: string[] }) {
-  const { colors } = useTheme();
+/**
+ * Exemples NON sélectionnables : pas de bulle (qui inviterait à cliquer), juste
+ * du texte en ocre italique (Spectral). Partagé avec le rituel APRÈS.
+ */
+export function ExampleHint({ items }: { items: string[] }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
-      {items.map((it) => (
-        <View
-          key={it}
-          style={{
-            paddingHorizontal: Spacing.lg,
-            height: 40,
-            borderRadius: Radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.surfaceMuted,
-          }}>
-          <Text variant="bodySm" color="textSecondary">
-            {it}
-          </Text>
-        </View>
-      ))}
-    </View>
+    <Text variant="bodyLg" color="keyword" style={{ fontFamily: FontFamily.serifItalic }}>
+      {items.join(', ')}
+    </Text>
   );
 }
 
@@ -298,22 +318,22 @@ export function AncrerBefore({ direction, onNext }: StepScreenProps) {
   return (
     <RitualStep
       title="Choisis un geste et/ou un mot que tu utiliseras pendant l’audio."
-      subtitle="Rien à saisir — le travail est mental. Quelques exemples :"
+      subtitle="Rien à saisir — le travail est mental."
       ctaLabel="Continuer"
       onCta={onNext}
       direction={direction}>
-      <View style={{ gap: Spacing.lg }}>
+      <View style={{ gap: Spacing.xl }}>
         <View style={{ gap: Spacing.sm }}>
           <Text variant="mono" color="textMuted" uppercase>
             Un geste
           </Text>
-          <ExampleChips items={ANCHOR_GESTURES} />
+          <ExampleHint items={ANCHOR_GESTURES} />
         </View>
         <View style={{ gap: Spacing.sm }}>
           <Text variant="mono" color="textMuted" uppercase>
             Un mot
           </Text>
-          <ExampleChips items={ANCHOR_WORDS} />
+          <ExampleHint items={ANCHOR_WORDS} />
         </View>
       </View>
     </RitualStep>
@@ -325,11 +345,16 @@ export function LaisserBefore({ direction, onNext }: StepScreenProps) {
   return (
     <RitualStep
       title="Pense à une chose pour laquelle tu as de la gratitude."
-      subtitle="Garde-la en tête, simplement. Quelques exemples :"
+      subtitle="Garde-la en tête, simplement."
       ctaLabel="Commencer l’audio"
       onCta={onNext}
       direction={direction}>
-      <ExampleChips items={GRATITUDE_EXAMPLES} />
+      <View style={{ gap: Spacing.sm }}>
+        <Text variant="mono" color="textMuted" uppercase>
+          Quelques exemples
+        </Text>
+        <ExampleHint items={GRATITUDE_EXAMPLES} />
+      </View>
     </RitualStep>
   );
 }

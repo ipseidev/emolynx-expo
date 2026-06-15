@@ -21,7 +21,7 @@ const BLOCKS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'check-circle',
     title: 'Ce que tu déposes te revient',
-    body: 'Tes réponses servent à te proposer ce qui te convient.',
+    body: 'Tes réponses nous aident à te proposer des contenus adaptés à tes besoins.',
   },
   {
     icon: 'check-circle',

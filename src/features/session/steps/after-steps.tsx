@@ -11,7 +11,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { Chip, Halo, IntensitySlider, Text } from '@/components/ui';
 import { OtherField } from '@/features/session/other-field';
 import { RitualStep } from '@/features/session/ritual-step';
-import { ExampleChips } from '@/features/session/steps/before-steps';
+import { ExampleHint } from '@/features/session/steps/before-steps';
 import type { StepScreenProps } from '@/features/session/use-session-flow';
 import {
   BREATH_AFTER,
@@ -112,17 +112,18 @@ export function TransposerAfter({ direction, onNext }: StepScreenProps) {
   );
 }
 
-// ─── U · Unifier (après, sélection unique) ───────────────────────────────────
+// ─── U · Unifier (après, sélection MULTIPLE) ──────────────────────────────────
 export function UnifierAfter({ direction, onNext }: StepScreenProps) {
   const resource = useRitualStore((s) => s.after.resource);
   const resourceOther = useRitualStore((s) => s.after.resourceOtherFlag);
-  const setAfterResource = useRitualStore((s) => s.setAfterResource);
+  const toggleAfterResource = useRitualStore((s) => s.toggleAfterResource);
   const setOtherFlag = useRitualStore((s) => s.setOtherFlag);
   const [showOther, setShowOther] = useState(resourceOther);
 
   return (
     <RitualStep
-      title="La ressource que j’ai ressentie pendant l’audio :"
+      title="La ou les ressource(s) que j’ai ressentie(s) pendant l’audio :"
+      subtitle="Une ou plusieurs, comme tu l’as vécu."
       ctaLabel="Continuer"
       onCta={onNext}
       direction={direction}>
@@ -132,15 +133,8 @@ export function UnifierAfter({ direction, onNext }: StepScreenProps) {
             <Chip
               key={r.id}
               label={r.label}
-              selected={resource === r.id}
-              onPress={() => {
-                const isSel = resource === r.id;
-                setAfterResource(isSel ? null : r.id);
-                if (!isSel) {
-                  setShowOther(false);
-                  setOtherFlag('afterResource', false);
-                }
-              }}
+              selected={resource.includes(r.id)}
+              onPress={() => toggleAfterResource(r.id)}
             />
           ))}
           <Chip
@@ -149,8 +143,7 @@ export function UnifierAfter({ direction, onNext }: StepScreenProps) {
             onPress={() => {
               const next = !showOther;
               setShowOther(next);
-              if (next) setAfterResource(null);
-              else setOtherFlag('afterResource', false);
+              if (!next) setOtherFlag('afterResource', false);
             }}
           />
         </View>
@@ -182,11 +175,16 @@ export function LaisserAfter({ direction, onNext }: StepScreenProps) {
   return (
     <RitualStep
       title="Pose une intention pour la suite de ta journée."
-      subtitle="Rien à saisir — garde-la avec toi. Quelques exemples :"
+      subtitle="Rien à saisir — garde-la avec toi."
       ctaLabel="Terminer"
       onCta={onNext}
       direction={direction}>
-      <ExampleChips items={INTENTION_EXAMPLES} />
+      <View style={{ gap: Spacing.sm }}>
+        <Text variant="mono" color="textMuted" uppercase>
+          Quelques exemples
+        </Text>
+        <ExampleHint items={INTENTION_EXAMPLES} />
+      </View>
     </RitualStep>
   );
 }

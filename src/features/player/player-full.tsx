@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Halo, Icon, PlayButton, Text } from '@/components/ui';
+import { Halo, Icon, IntensitySlider, PlayButton, Text } from '@/components/ui';
 import { BinauralToggle } from '@/features/player/binaural-toggle';
 import { ProgressArc } from '@/features/player/progress-arc';
 import { CATEGORY_META, getTrackById } from '@/data/catalog';
@@ -37,9 +37,11 @@ function PlayerFullContent() {
   const isContinuous = usePlayerStore((s) => s.isContinuous);
   const isFallback = usePlayerStore((s) => s.isFallback);
   const binauralOn = usePlayerStore((s) => s.binauralOn);
+  const binauralVolume = usePlayerStore((s) => s.binauralVolume);
   const toggle = usePlayerStore((s) => s.toggle);
   const seekBy = usePlayerStore((s) => s.seekBy);
   const setBinaural = usePlayerStore((s) => s.setBinaural);
+  const setBinauralVolume = usePlayerStore((s) => s.setBinauralVolume);
   const minimize = usePlayerStore((s) => s.minimize);
   const stop = usePlayerStore((s) => s.stop);
 
@@ -170,9 +172,21 @@ function PlayerFullContent() {
             ) : null}
           </View>
 
-          {/* Binaural */}
+          {/* Binaural : toggle + volume du fond (visible quand le fond est actif) */}
           {track.binaural && !isFallback ? (
-            <BinauralToggle value={binauralOn} onChange={setBinaural} />
+            <View style={{ gap: Spacing.sm }}>
+              <BinauralToggle value={binauralOn} onChange={setBinaural} />
+              {binauralOn ? (
+                <IntensitySlider
+                  value={binauralVolume}
+                  color={colors.accent}
+                  label="Volume du fond binaural"
+                  minLabel="discret"
+                  maxLabel="présent"
+                  onChange={setBinauralVolume}
+                />
+              ) : null}
+            </View>
           ) : (
             <View style={{ height: Spacing.xxl }} />
           )}

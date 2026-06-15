@@ -65,7 +65,10 @@ export function IntensitySlider({
     }
   };
 
+  // activeOffsetX : le slider ne réclame que les gestes HORIZONTAUX, laissant les
+  // gestes verticaux au parent (scroll du questionnaire, swipe-bas du lecteur).
   const pan = Gesture.Pan()
+    .activeOffsetX([-8, 8])
     .onBegin((e) => emit(e.x))
     .onUpdate((e) => emit(e.x));
 

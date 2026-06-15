@@ -17,8 +17,8 @@ export const Palette = {
   encre: '#1E2620',
   /** Sauge — couleur d'identité, boutons en mode clair. */
   sauge: '#5E7049',
-  /** Sauge clair — accents lumineux et boutons en mode sombre. */
-  saugeClair: '#B2CD95',
+  /** Sauge clair — accents lumineux et boutons en mode sombre (désaturé pour un rendu plus doux). */
+  saugeClair: '#A8C28A',
   /** Ocre — réservé SOS + mots-clés italiques. */
   ocre: '#B0703C',
 } as const;
@@ -49,9 +49,9 @@ export type EmotionId = (typeof EmotionId)[keyof typeof EmotionId];
 export const EmotionColors: Record<EmotionId, string> = {
   stresse: '#B0703C', // ocre (spec)
   fatigue: '#5E83A8', // bleu doux (spec)
-  agite: '#3E8C84', // teal (spec)
+  agite: '#3A7B75', // teal adouci (moins lumineux)
   triste: '#586C9E', // indigo — distinct du bleu fatigue
   anxieux: '#8A77AE', // mauve doux
-  serein: '#7FA05A', // sauge lumineuse (spec)
+  serein: '#72924D', // sauge adoucie (moins lumineuse)
   autre: '#8A938A', // gris-vert neutre
 };

@@ -8,7 +8,7 @@ const before: RitualBefore = {
   colorId: 'bleu',
   placeId: 'mer',
   placeOtherFlag: true,
-  resource: 'calme',
+  resource: ['calme', 'confiance'],
   resourceOtherFlag: true,
 };
 
@@ -16,7 +16,7 @@ const after: RitualAfter = {
   states: { stresse: 3, fatigue: 2 },
   breath: 'plus-lente',
   seen: ['couleur', 'sensation'],
-  resource: 'lacher-prise',
+  resource: ['lacher-prise'],
   resourceOtherFlag: false,
 };
 
@@ -27,6 +27,12 @@ describe('buildRitualPayload — garde-fou anti-fuite (§8.1 / §12)', () => {
       { id: 'stresse', before: 7, after: 3 },
       { id: 'fatigue', before: 4, after: 2 },
     ]);
+  });
+
+  it('sérialise les ressources en TABLEAUX d’ids (sélection multiple avant/après)', () => {
+    const p = buildRitualPayload(before, after);
+    expect(p.resourceBefore).toEqual(['calme', 'confiance']);
+    expect(p.resourceAfter).toEqual(['lacher-prise']);
   });
 
   it('réduit « Autre » à des FLAGS booléens (jamais de texte)', () => {

@@ -15,8 +15,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Halo, Icon, ProgressDots, Text } from '@/components/ui';
-import { EmotionColors, Layout, Spacing, useTheme } from '@/theme';
+import { Button, Halo, Icon, ProgressDots, Sheet, Text } from '@/components/ui';
+import { EmotionColors, Layout, Radius, Spacing, useTheme } from '@/theme';
 
 type Slide = { kicker: string; title: string; body: string; tint: (c: ReturnType<typeof useTheme>['colors']) => string };
 
@@ -24,13 +24,13 @@ const SLIDES: Slide[] = [
   {
     kicker: 'Les audios',
     title: 'Des audios pour souffler.',
-    body: 'Hypnoses brèves et relaxations guidées. Un fond sonore binaural, si tu veux.',
+    body: 'Hypnose brève, relaxation guidée, séances personnalisées et sonothérapie. Fond binaural en option sur l’hypnose et la relaxation.',
     tint: (c) => c.accent,
   },
   {
     kicker: 'La boîte SOS',
     title: 'Un refuge, tout de suite.',
-    body: 'Quatre outils d’urgence, accessibles en un geste, quand ça déborde.',
+    body: 'Des outils d’urgence accessibles en un geste grâce au bouton SOS, pour les moments où ça déborde.',
     // Slide SOS : token sémantique SOS (ocre), pas le token d'état émotionnel.
     tint: (c) => c.sos,
   },
@@ -43,8 +43,14 @@ const SLIDES: Slide[] = [
   {
     kicker: 'Le rituel',
     title: 'Avant, et après.',
-    body: 'Quelques instants pour accueillir ton état — et le retrouver apaisé.',
+    body: 'Un rituel avant et après chaque audio pour accompagner et consolider ton état.',
     tint: () => EmotionColors.agite,
+  },
+  {
+    kicker: 'Les notifications',
+    title: 'À ton rythme, jamais le nôtre.',
+    body: 'Quelques mots doux, au bon moment — et tu peux les désactiver à tout moment dans les réglages.',
+    tint: (c) => c.identity,
   },
   {
     kicker: 'L’anonymat',
@@ -54,6 +60,14 @@ const SLIDES: Slide[] = [
   },
 ];
 
+/** Texte complet de la feuille « + d'info » du slide Rituel. */
+const RITUAL_METHOD = [
+  'La méthode RITUAL structure chaque séance en plusieurs étapes, avant et après l’audio.',
+  'Le moment « avant » prépare ton état intérieur et oriente l’expérience.',
+  'Le moment « après » est essentiel : il aide à intégrer les effets de la séance et à stabiliser les bienfaits dans le temps.',
+  'Ces étapes font partie intégrante du processus thérapeutique et permettent aussi de mieux comprendre ton évolution.',
+];
+
 export default function Carousel() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -61,6 +75,7 @@ export default function Carousel() {
   const { width } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
+  const [methodOpen, setMethodOpen] = useState(false);
 
   const isLast = index === SLIDES.length - 1;
 
@@ -132,6 +147,63 @@ export default function Carousel() {
               <Text variant="bodyLg" color="textSecondary" center>
                 {slide.body}
               </Text>
+
+              {/* Rituel : « en savoir plus » -> feuille « La méthode RITUAL ». */}
+              {slide.kicker === 'Le rituel' ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="En savoir plus sur la méthode RITUAL"
+                  onPress={() => setMethodOpen(true)}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingVertical: Spacing.xs },
+                    pressed && { opacity: 0.7 },
+                  ]}>
+                  <Icon name="info" size={16} color="accent" />
+                  <Text variant="label" color="accent">
+                    En savoir plus
+                  </Text>
+                </Pressable>
+              ) : null}
+
+              {/* Notifications : aperçu d'une notification (opt-in, désactivable). */}
+              {slide.kicker === 'Les notifications' ? (
+                <View
+                  style={{
+                    alignSelf: 'stretch',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: Spacing.md,
+                    marginTop: Spacing.sm,
+                    padding: Spacing.md,
+                    borderRadius: Radius.lg,
+                    borderCurve: 'continuous',
+                    backgroundColor: colors.surface,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  }}>
+                  <View
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: Radius.sm,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: colors.surfaceMuted,
+                    }}>
+                    <Icon name="bell" size={18} color="identity" />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text variant="label">Emolynx</Text>
+                    <Text variant="bodySm" color="textSecondary" numberOfLines={2}>
+                      Un petit moment pour toi ? Ta séance t’attend.
+                    </Text>
+                  </View>
+                  <Text variant="monoSm" color="textMuted" uppercase>
+                    maint.
+                  </Text>
+                </View>
+              ) : null}
             </View>
           </View>
         ))}
@@ -152,6 +224,14 @@ export default function Carousel() {
           onPress={onNext}
         />
       </View>
+
+      <Sheet visible={methodOpen} onClose={() => setMethodOpen(false)} kicker="Le rituel" title="La méthode RITUAL">
+        {RITUAL_METHOD.map((p) => (
+          <Text key={p} variant="body" color="textSecondary">
+            {p}
+          </Text>
+        ))}
+      </Sheet>
     </View>
   );
 }

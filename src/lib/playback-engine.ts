@@ -41,6 +41,8 @@ export interface PlaybackEngine {
   /** Position ABSOLUE (clampée). */
   seekTo(sec: number): void;
   setBinaural(on: boolean): void;
+  /** Volume du fond binaural (gain 0–1). Mémorisé même si le fond est éteint. */
+  setBinauralVolume(gain: number): void;
   setLockScreen(active: boolean, metadata?: EngineMetadata): void;
   release(): void;
 }
@@ -52,6 +54,8 @@ class ExpoAudioEngine implements PlaybackEngine {
   private voice: AudioPlayer;
   private binaural: AudioPlayer | null = null;
   private readonly binauralSource: AudioSource | null;
+  /** Gain du fond binaural (0–1), appliqué à la création et au réglage live. */
+  private binauralGain = 0.18;
   private sub: { remove(): void } | null = null;
   private finished = false;
   private sought = false;
@@ -103,12 +107,17 @@ class ExpoAudioEngine implements PlaybackEngine {
       if (!this.binaural) {
         this.binaural = createAudioPlayer(this.binauralSource, { updateInterval: 1000 });
         this.binaural.loop = true;
-        this.binaural.volume = 0.18;
+        this.binaural.volume = this.binauralGain;
       }
       this.binaural.play();
     } else {
       this.binaural?.pause();
     }
+  }
+
+  setBinauralVolume(gain: number) {
+    this.binauralGain = clamp(gain, 0, 1);
+    if (this.binaural) this.binaural.volume = this.binauralGain;
   }
 
   setLockScreen(active: boolean, metadata?: EngineMetadata) {
@@ -198,6 +207,10 @@ class FallbackTimerEngine implements PlaybackEngine {
   }
 
   setBinaural() {
+    /* pas de binaural en mode repli */
+  }
+
+  setBinauralVolume() {
     /* pas de binaural en mode repli */
   }
 

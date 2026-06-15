@@ -31,3 +31,7 @@ export { StatePastille } from '@/components/ui/state-pastille';
 export type { StatePastilleProps } from '@/components/ui/state-pastille';
 export { IntensitySlider } from '@/components/ui/intensity-slider';
 export type { IntensitySliderProps } from '@/components/ui/intensity-slider';
+export { ColorWheel } from '@/components/ui/color-wheel';
+export type { ColorWheelProps } from '@/components/ui/color-wheel';
+export { Sheet } from '@/components/ui/sheet';
+export type { SheetProps } from '@/components/ui/sheet';

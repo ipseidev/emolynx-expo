@@ -12,7 +12,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BackLink, Button, Icon, Text, TextField } from '@/components/ui';
+import { BackLink, Button, Card, Icon, Text } from '@/components/ui';
 import { type JournalEntry } from '@/lib/journal-db';
 import { longDate } from '@/lib/date-fr';
 import { useJournalStore } from '@/stores';
@@ -28,6 +28,58 @@ const REPERES = [
   'Qu’est-ce qui pourrait être un peu plus léger ?',
   'Y a-t-il quelque chose à déposer ici, et à laisser ?',
 ];
+
+const FIELD_FONT = { fontSize: 17, lineHeight: 26 } as const;
+
+/**
+ * Zone de texte du journal : cadre arrondi légèrement contrasté (Card), curseur
+ * visible (teinte ocre), et amorce en ocre italique tant que le champ est vide.
+ */
+function JournalField({
+  value,
+  onChangeText,
+  placeholder,
+  minHeight,
+  accessibilityLabel,
+}: {
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder: string;
+  minHeight?: number;
+  accessibilityLabel: string;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Card halo={false}>
+      <View>
+        {value.length === 0 ? (
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+            <Text color="keyword" style={{ fontFamily: FontFamily.serifItalic, ...FIELD_FONT }}>
+              {placeholder}
+            </Text>
+          </View>
+        ) : null}
+        <TextInput
+          accessibilityLabel={accessibilityLabel}
+          value={value}
+          onChangeText={onChangeText}
+          multiline
+          placeholder=""
+          selectionColor={colors.keyword}
+          cursorColor={colors.keyword}
+          style={{
+            fontFamily: FontFamily.body,
+            color: colors.text,
+            minHeight,
+            padding: 0,
+            textAlignVertical: 'top',
+            ...FIELD_FONT,
+          }}
+        />
+      </View>
+    </Card>
+  );
+}
 
 export function JournalComposer({ entry }: { entry?: JournalEntry }) {
   const router = useRouter();
@@ -129,23 +181,13 @@ export function JournalComposer({ entry }: { entry?: JournalEntry }) {
             </View>
           )}
 
-          {/* Corps libre */}
-          <TextInput
+          {/* Corps libre — cadre arrondi + amorce ocre italique */}
+          <JournalField
             accessibilityLabel="Ta saisie du jour"
             value={body}
             onChangeText={setBody}
-            multiline
+            minHeight={150}
             placeholder="Quelques mots, une phrase, un fragment. Personne d’autre ne le lira."
-            placeholderTextColor={colors.textMuted}
-            selectionColor={colors.accent}
-            style={{
-              fontFamily: FontFamily.body,
-              fontSize: 18,
-              lineHeight: 28,
-              color: colors.text,
-              minHeight: 160,
-              textAlignVertical: 'top',
-            }}
           />
 
           {/* Repères repliables */}
@@ -171,7 +213,11 @@ export function JournalComposer({ entry }: { entry?: JournalEntry }) {
                 exiting={FadeOut.duration(Duration.instant)}
                 style={{ gap: Spacing.sm, paddingLeft: Spacing.sm }}>
                 {REPERES.map((q) => (
-                  <Text key={q} variant="bodySm" color="textMuted">
+                  <Text
+                    key={q}
+                    variant="bodySm"
+                    color="keyword"
+                    style={{ fontFamily: FontFamily.serifItalic }}>
                     {`· ${q}`}
                   </Text>
                 ))}
@@ -184,18 +230,18 @@ export function JournalComposer({ entry }: { entry?: JournalEntry }) {
             <Text variant="mono" color="textMuted" uppercase>
               Avant de partir…
             </Text>
-            <View style={{ gap: Spacing.sm }}>
-              <Text variant="body" color="textSecondary">
-                Une petite victoire aujourd’hui, même minuscule.
-              </Text>
-              <TextField value={victory} onChangeText={setVictory} accessibilityLabel="Une petite victoire" />
-            </View>
-            <View style={{ gap: Spacing.sm }}>
-              <Text variant="body" color="textSecondary">
-                Une intention à garder avec toi.
-              </Text>
-              <TextField value={intention} onChangeText={setIntention} accessibilityLabel="Une intention" />
-            </View>
+            <JournalField
+              accessibilityLabel="Une petite victoire"
+              value={victory}
+              onChangeText={setVictory}
+              placeholder="Une petite victoire aujourd’hui, même minuscule."
+            />
+            <JournalField
+              accessibilityLabel="Une intention"
+              value={intention}
+              onChangeText={setIntention}
+              placeholder="Une intention à garder avec toi."
+            />
           </View>
 
           {/* Footer cadenas */}

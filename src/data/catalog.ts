@@ -11,6 +11,9 @@ import type { Moment } from '@/lib/greeting';
 
 export type AudioCategory = 'court' | 'long' | 'programme' | 'son';
 
+/** Sous-catégorie d'un « son » (sert de filtre dans la catégorie Sons). */
+export type SonKind = 'nature' | 'binaural' | 'sonotherapie';
+
 export type AudioTrack = {
   id: string;
   title: string;
@@ -26,6 +29,8 @@ export type AudioTrack = {
   description: string;
   /** Thèmes pour le matching (stress, surcharge, sommeil, récupération, confiance…). */
   theme: string[];
+  /** Sous-catégorie d'un « son » (nature / binaural / sonothérapie). */
+  sonKind?: SonKind;
   /** Ressources renforcées (calme, confiance, lâcher-prise…). */
   resource?: string[];
   /** Moments de la journée où l'audio est le plus pertinent. */
@@ -45,8 +50,8 @@ export const CATEGORY_META: Record<
   { label: string; tagline: string; explore: string }
 > = {
   court: { label: 'Audios courts', tagline: 'Pour souffler, dans ta journée.', explore: '8–15 min' },
-  // §11 q.7 : plus de promesse de personnalisation/composition.
-  long: { label: 'Audios longs', tagline: 'Un soin plus profond.', explore: '40–45 min' },
+  // Séances longues « sur mesure » : construites après le questionnaire (briques RITUAL).
+  long: { label: 'Audios longs personnalisés', tagline: 'Construits à partir de tes réponses.', explore: '40–45 min' },
   programme: { label: 'Programmes', tagline: 'Une séquence sur 7 jours.', explore: '1 audio / jour' },
   son: { label: 'Sons', tagline: 'Nature, binaural, sonothérapie.', explore: 'En continu' },
 };
@@ -170,6 +175,7 @@ export const CATALOG: AudioTrack[] = [
     id: 'son-pluie',
     title: 'Pluie fine',
     category: 'son',
+    sonKind: 'nature',
     durationMin: 60,
     durationLabel: 'En continu',
     format: 'Son nature',
@@ -177,15 +183,49 @@ export const CATALOG: AudioTrack[] = [
     theme: ['sommeil', 'recuperation'],
   },
   {
+    id: 'son-vent-arbres',
+    title: 'Vent dans les arbres',
+    category: 'son',
+    sonKind: 'nature',
+    durationMin: 60,
+    durationLabel: 'En continu',
+    format: 'Son nature',
+    description: 'Le souffle léger du vent dans les feuilles, pour poser le mental.',
+    theme: ['recuperation'],
+  },
+  {
     id: 'son-binaural-calme',
     title: 'Vague binaurale',
     category: 'son',
+    sonKind: 'binaural',
     durationMin: 60,
     durationLabel: 'En continu',
-    format: 'Son binaural',
+    format: 'Musique binaurale',
     description: 'Une nappe binaurale pour t’envelopper et te laisser porter.',
     theme: ['stress', 'sommeil'],
     binaural: true,
+  },
+  {
+    id: 'son-bols',
+    title: 'Bols chantants',
+    category: 'son',
+    sonKind: 'sonotherapie',
+    durationMin: 60,
+    durationLabel: 'En continu',
+    format: 'Sonothérapie',
+    description: 'Les résonances longues de bols tibétains, pour laisser le corps se détendre.',
+    theme: ['recuperation'],
+  },
+  {
+    id: 'son-carillon',
+    title: 'Carillon cristallin',
+    category: 'son',
+    sonKind: 'sonotherapie',
+    durationMin: 60,
+    durationLabel: 'En continu',
+    format: 'Sonothérapie',
+    description: 'Des timbres clairs et espacés, comme une respiration sonore.',
+    theme: ['sommeil'],
   },
 ];
 
@@ -198,6 +238,19 @@ export const THEME_LABELS: Record<string, string> = {
   fatigue: 'Fatigue',
   confiance: 'Confiance',
 };
+
+/** Sous-catégories de la catégorie Sons (ordre d'affichage + libellés). */
+export const SON_KINDS: { id: SonKind; label: string }[] = [
+  { id: 'nature', label: 'Sons de la nature' },
+  { id: 'binaural', label: 'Musiques binaurales' },
+  { id: 'sonotherapie', label: 'Sonothérapie' },
+];
+
+/** Sous-catégories Sons effectivement présentes au catalogue (ordre canonique). */
+export function sonKindsInCatalog(): { id: SonKind; label: string }[] {
+  const present = new Set(CATALOG.filter((t) => t.category === 'son' && t.sonKind).map((t) => t.sonKind));
+  return SON_KINDS.filter((k) => present.has(k.id));
+}
 
 export function getTrackById(id: string): AudioTrack | undefined {
   return CATALOG.find((t) => t.id === id);

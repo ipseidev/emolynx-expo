@@ -29,13 +29,13 @@ function emptyBefore(): RitualBefore {
     colorId: null,
     placeId: null,
     placeOtherFlag: false,
-    resource: null,
+    resource: [],
     resourceOtherFlag: false,
   };
 }
 
 function emptyAfter(): RitualAfter {
-  return { states: {}, breath: null, seen: [], resource: null, resourceOtherFlag: false };
+  return { states: {}, breath: null, seen: [], resource: [], resourceOtherFlag: false };
 }
 
 export type RitualStoreState = {
@@ -54,8 +54,8 @@ export type RitualStoreState = {
   // T · Transposer
   setColor: (id: string | null) => void;
   setPlace: (id: PlaceId | null) => void;
-  // U · Unifier (sélection unique)
-  setResource: (id: string | null) => void;
+  // U · Unifier (sélection multiple — toggle d'un id)
+  toggleResource: (id: string) => void;
   // « Autre » flags (jamais de texte)
   setOtherFlag: (field: OtherFlagField, value: boolean) => void;
 
@@ -64,7 +64,7 @@ export type RitualStoreState = {
   setAfterIntensity: (id: EmotionId, value: number) => void;
   setBreathAfter: (value: BreathAfter) => void;
   toggleSeen: (value: SeenAfter) => void;
-  setAfterResource: (id: string | null) => void;
+  toggleAfterResource: (id: string) => void;
 };
 
 export const useRitualStore = create<RitualStoreState>((set) => ({
@@ -96,7 +96,12 @@ export const useRitualStore = create<RitualStoreState>((set) => ({
 
   setColor: (id) => set((s) => ({ before: { ...s.before, colorId: id } })),
   setPlace: (id) => set((s) => ({ before: { ...s.before, placeId: id } })),
-  setResource: (id) => set((s) => ({ before: { ...s.before, resource: id } })),
+  toggleResource: (id) =>
+    set((s) => {
+      const has = s.before.resource.includes(id);
+      const resource = has ? s.before.resource.filter((r) => r !== id) : [...s.before.resource, id];
+      return { before: { ...s.before, resource } };
+    }),
 
   setOtherFlag: (field, value) =>
     set((s) => {
@@ -132,5 +137,10 @@ export const useRitualStore = create<RitualStoreState>((set) => ({
       const seen = has ? s.after.seen.filter((v) => v !== value) : [...s.after.seen, value];
       return { after: { ...s.after, seen } };
     }),
-  setAfterResource: (id) => set((s) => ({ after: { ...s.after, resource: id } })),
+  toggleAfterResource: (id) =>
+    set((s) => {
+      const has = s.after.resource.includes(id);
+      const resource = has ? s.after.resource.filter((r) => r !== id) : [...s.after.resource, id];
+      return { after: { ...s.after, resource } };
+    }),
 }));

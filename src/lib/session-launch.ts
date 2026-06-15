@@ -10,7 +10,7 @@
 import { router } from 'expo-router';
 
 import type { AudioTrack } from '@/data/catalog';
-import { getTrackById } from '@/data/catalog';
+import { getTrackById, tracksByCategory } from '@/data/catalog';
 import { usePlaybackStore, usePlayerStore } from '@/stores';
 
 export function launchTrack(track: AudioTrack) {
@@ -19,6 +19,16 @@ export function launchTrack(track: AudioTrack) {
   } else {
     router.push({ pathname: '/session', params: { trackId: track.id } });
   }
+}
+
+/**
+ * « Audios longs personnalisés » : on entre DIRECTEMENT dans le questionnaire
+ * AVANT (pas de liste de thèmes). La séance sera un jour construite à partir des
+ * « briques » RITUAL ; en attendant, on joue un audio long par défaut à la fin.
+ */
+export function launchLongSession() {
+  const [first] = tracksByCategory('long');
+  if (first) launchTrack(first);
 }
 
 export function resumePlayback() {

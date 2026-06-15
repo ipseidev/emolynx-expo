@@ -19,8 +19,8 @@ export type RitualPayload = {
   breathAfter: BreathAfter | null;
   colorId: string | null;
   placeId: PlaceId | null;
-  resourceBefore: string | null;
-  resourceAfter: string | null;
+  resourceBefore: string[];
+  resourceAfter: string[];
   seenAfter: SeenAfter[];
   /** Drapeaux « Autre » — booléens uniquement, JAMAIS de texte. */
   flags: { stateOther: boolean; placeOther: boolean; resourceOther: boolean };
@@ -39,8 +39,8 @@ export function buildRitualPayload(before: RitualBefore, after: RitualAfter): Ri
     breathAfter: after.breath,
     colorId: before.colorId,
     placeId: before.placeId,
-    resourceBefore: before.resource,
-    resourceAfter: after.resource,
+    resourceBefore: [...before.resource],
+    resourceAfter: [...after.resource],
     seenAfter: [...after.seen],
     flags: {
       stateOther: before.stateOtherFlag,

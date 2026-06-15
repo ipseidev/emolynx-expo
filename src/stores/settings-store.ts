@@ -23,6 +23,8 @@ export type SettingsState = {
   structureCode: string | null;
   /** Fond sonore binaural du lecteur (off par défaut — l'utilisateur l'active). */
   binauralEnabled: boolean;
+  /** Volume du fond binaural sur une échelle 0–10 (5 par défaut). */
+  binauralVolume: number;
   /** Notifications — TOUT off par défaut (opt-in strict, §9). */
   notifProgramme: boolean;
   notifResume: boolean;
@@ -34,6 +36,7 @@ export type SettingsState = {
   setOnboardingCompleted: (completed: boolean) => void;
   setIdentity: (identity: { pseudo: string; structureCode: string | null }) => void;
   setBinauralEnabled: (enabled: boolean) => void;
+  setBinauralVolume: (value: number) => void;
   setNotification: (key: 'programme' | 'resume' | 'messages', value: boolean) => void;
 };
 
@@ -45,6 +48,7 @@ export const useSettingsStore = create<SettingsState>()(
       pseudo: null,
       structureCode: null,
       binauralEnabled: false,
+      binauralVolume: 5,
       notifProgramme: false,
       notifResume: false,
       notifMessages: false,
@@ -54,6 +58,8 @@ export const useSettingsStore = create<SettingsState>()(
       setOnboardingCompleted: (onboardingCompleted) => set({ onboardingCompleted }),
       setIdentity: ({ pseudo, structureCode }) => set({ pseudo, structureCode }),
       setBinauralEnabled: (binauralEnabled) => set({ binauralEnabled }),
+      setBinauralVolume: (binauralVolume) =>
+        set({ binauralVolume: Math.max(0, Math.min(10, binauralVolume)) }),
       setNotification: (key, value) =>
         set(
           key === 'programme'
@@ -73,6 +79,7 @@ export const useSettingsStore = create<SettingsState>()(
         pseudo: state.pseudo,
         structureCode: state.structureCode,
         binauralEnabled: state.binauralEnabled,
+        binauralVolume: state.binauralVolume,
         notifProgramme: state.notifProgramme,
         notifResume: state.notifResume,
         notifMessages: state.notifMessages,

@@ -30,7 +30,7 @@ export function AudioRow({ track, onPress, meta }: AudioRowProps) {
           flexDirection: 'row',
           alignItems: 'center',
           gap: Spacing.lg,
-          paddingVertical: Spacing.md,
+          paddingVertical: Spacing.lg,
           borderRadius: Radius.md,
         },
         pressed && { opacity: 0.7 },
@@ -39,7 +39,7 @@ export function AudioRow({ track, onPress, meta }: AudioRowProps) {
         <Halo color={tint} size={56} intensity={0.55} style={{ position: 'absolute', top: -8, left: -8 }} />
         <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: tint }} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: Spacing.xs }}>
         <Text variant="bodyLg" numberOfLines={1}>
           {track.title}
         </Text>

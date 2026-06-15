@@ -20,6 +20,11 @@ import { useSettingsStore } from '@/stores/settings-store';
 // Instance audio hors React (jamais dans le state).
 let engine: PlaybackEngine | null = null;
 
+/** Gain max du fond binaural (le fond reste un arrière-plan, jamais dominant). */
+const BINAURAL_MAX_GAIN = 0.36;
+/** Échelle UI 0–10 -> gain audio 0–1. */
+const toBinauralGain = (value: number) => (Math.max(0, Math.min(10, value)) / 10) * BINAURAL_MAX_GAIN;
+
 export type PlayerMode = 'hidden' | 'full' | 'mini';
 export type SessionMode = 'ritual' | 'son';
 
@@ -35,6 +40,8 @@ export type PlayerState = {
   isFallback: boolean;
   isContinuous: boolean;
   binauralOn: boolean;
+  /** Volume du fond binaural sur l'échelle UI 0–10. */
+  binauralVolume: number;
   /** Incrémenté EXACTEMENT une fois à la fin de l'audio (orchestration dans GlobalPlayer). */
   finishTick: number;
   /** Rituel terminé alors que le lecteur était minimisé : le mini propose de continuer (anti-vol-de-focus). */
@@ -47,6 +54,7 @@ export type PlayerState = {
   seekBy: (delta: number) => void;
   seekTo: (sec: number) => void;
   setBinaural: (on: boolean) => void;
+  setBinauralVolume: (value: number) => void;
   expand: () => void;
   minimize: () => void;
   setMode: (mode: PlayerMode) => void;
@@ -69,6 +77,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isFallback: false,
   isContinuous: false,
   binauralOn: false,
+  binauralVolume: 5,
   finishTick: 0,
   pendingAfter: false,
 
@@ -111,10 +120,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       onFinish: () => get()._onFinish(),
     });
 
-    const wantBinaural =
-      useSettingsStore.getState().binauralEnabled && !!track.binaural && !engine.isFallback;
-    set({ isFallback: engine.isFallback, binauralOn: wantBinaural });
+    const settings = useSettingsStore.getState();
+    const wantBinaural = settings.binauralEnabled && !!track.binaural && !engine.isFallback;
+    const volume = settings.binauralVolume ?? 5;
+    set({ isFallback: engine.isFallback, binauralOn: wantBinaural, binauralVolume: volume });
 
+    engine.setBinauralVolume(toBinauralGain(volume));
     engine.setLockScreen(true, {
       title: track.title,
       artist: CATEGORY_META[track.category].label,
@@ -151,6 +162,13 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     engine?.setBinaural(on);
     set({ binauralOn: on });
     useSettingsStore.getState().setBinauralEnabled(on);
+  },
+
+  setBinauralVolume: (value) => {
+    const v = Math.max(0, Math.min(10, value));
+    engine?.setBinauralVolume(toBinauralGain(v));
+    set({ binauralVolume: v });
+    useSettingsStore.getState().setBinauralVolume(v);
   },
 
   expand: () => set({ mode: 'full' }),

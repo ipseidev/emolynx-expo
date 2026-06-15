@@ -40,13 +40,17 @@ export const BREATH_AFTER: { id: BreathAfter; label: string }[] = [
 ];
 
 // ─── T · Transposer (avant: couleurs + lieux / après: ce qui a été perçu) ─────
+// Teintes DOUCES (pastels désaturés) — apaisantes, jamais fluo. Une couleur
+// libre peut être choisie via « Personnaliser » (le store garde alors le hex).
 export const RITUAL_COLORS: { id: string; hex: string; label: string }[] = [
-  { id: 'sauge', hex: '#7FA05A', label: 'Sauge' },
-  { id: 'bleu', hex: '#5E83A8', label: 'Bleu' },
-  { id: 'teal', hex: '#3E8C84', label: 'Vert d’eau' },
-  { id: 'indigo', hex: '#586C9E', label: 'Indigo' },
-  { id: 'mauve', hex: '#8A77AE', label: 'Mauve' },
-  { id: 'rose', hex: '#C58A9A', label: 'Rose' },
+  { id: 'bleu', hex: '#9FBBD8', label: 'Bleu doux' },
+  { id: 'eau', hex: '#A4C8BE', label: 'Vert d’eau' },
+  { id: 'vert', hex: '#B2C9A4', label: 'Vert tendre' },
+  { id: 'lavande', hex: '#C3B5DC', label: 'Lavande' },
+  { id: 'mauve', hex: '#C7B0CE', label: 'Mauve' },
+  { id: 'rose', hex: '#DBC0C5', label: 'Rose poudré' },
+  { id: 'sable', hex: '#DAC9AB', label: 'Sable' },
+  { id: 'brume', hex: '#B6C2CB', label: 'Brume' },
 ];
 
 export type PlaceId = 'foret' | 'mer' | 'chambre' | 'montagne' | 'lumiere';
@@ -65,7 +69,7 @@ export const SEEN_AFTER: { id: SeenAfter; label: string }[] = [
   { id: 'sensation', label: 'Une sensation corporelle' },
 ];
 
-// ─── U · Unifier (ressource, sélection unique) ────────────────────────────────
+// ─── U · Unifier (ressource, sélection MULTIPLE) ──────────────────────────────
 export const RITUAL_RESOURCES: { id: string; label: string }[] = [
   { id: 'calme', label: 'Calme' },
   { id: 'confiance', label: 'Confiance' },
@@ -93,11 +97,12 @@ export type RitualBefore = {
   /** « Autre » état coché -> FLAG SEUL (jamais le texte). */
   stateOtherFlag: boolean;
   breath: BreathBefore[];
+  /** Couleur choisie : id d'un preset OU un hex « #RRGGBB » (couleur personnalisée). */
   colorId: string | null;
   placeId: PlaceId | null;
   placeOtherFlag: boolean;
-  /** ressource (SÉLECTION UNIQUE). */
-  resource: string | null;
+  /** ressources renforcées (SÉLECTION MULTIPLE — ids). */
+  resource: string[];
   resourceOtherFlag: boolean;
 };
 
@@ -106,7 +111,8 @@ export type RitualAfter = {
   states: Partial<Record<EmotionId, number>>;
   breath: BreathAfter | null;
   seen: SeenAfter[];
-  resource: string | null;
+  /** ressources ressenties (SÉLECTION MULTIPLE — ids). */
+  resource: string[];
   resourceOtherFlag: boolean;
 };
 

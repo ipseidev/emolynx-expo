@@ -16,7 +16,7 @@ import { Pressable, View } from 'react-native';
 import { Card, Icon, PlayButton, Screen, Text } from '@/components/ui';
 import { type AudioCategory, CATEGORY_META, durationText, getTrackById } from '@/data/catalog';
 import { formatClock, getGreeting, getMomentLabel, getMomentPhrase } from '@/lib/greeting';
-import { launchTrack, resumePlayback } from '@/lib/session-launch';
+import { launchLongSession, launchTrack, resumePlayback } from '@/lib/session-launch';
 import { suggestionCandidates } from '@/lib/suggestion';
 import { usePlaybackStore, useSettingsStore } from '@/stores';
 import { EmotionColors, Spacing, type ThemeColors, useTheme } from '@/theme';
@@ -135,7 +135,11 @@ export default function Home() {
             <ExploreTile
               key={cat}
               category={cat}
-              onPress={() => router.push({ pathname: '/bibliotheque/category/[id]', params: { id: cat } })}
+              onPress={() =>
+                cat === 'long'
+                  ? launchLongSession()
+                  : router.push({ pathname: '/bibliotheque/category/[id]', params: { id: cat } })
+              }
             />
           ))}
         </View>
